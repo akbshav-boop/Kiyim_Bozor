@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiyim Bozor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <div class="logo">Kiyim<span>Bozor</span></div>
+            <div class="search">
+                <input type="search" id="search" placeholder="Поиск товаров...">
+            </div>
+            <button class="icon-btn" id="fav-toggle" title="Избранное">♥ <b id="fav-count">0</b></button>
+            <button class="icon-btn" id="cart-open" title="Корзина">🛒 <b id="cart-count">0</b></button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="blob"></div>
+        <div class="container">
+            <h1>Вещи, которые можно <span>покрутить</span></h1>
+            <p>Смотрите каждый товар в 3D со всех сторон, сохраняйте избранное и собирайте корзину.</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="toolbar" id="catalog">
+            <div class="chips" id="categories"></div>
+            <div class="filters">
+                <input type="number" id="min" placeholder="Цена от" min="0">
+                <input type="number" id="max" placeholder="до" min="0">
+                <select id="sort">
+                    <option value="default">По умолчанию</option>
+                    <option value="price-asc">Цена: по возрастанию</option>
+                    <option value="price-desc">Цена: по убыванию</option>
+                    <option value="rating-desc">По рейтингу</option>
+                    <option value="name">По названию</option>
+                </select>
+                <label class="check"><input type="checkbox" id="only-fav"> Только избранное</label>
+            </div>
+        </section>
+
+        <p class="status" id="status"></p>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p>Загружаем коллекцию...</p>
+        </div>
+
+        <section class="grid" id="grid"></section>
+
+        <section class="cart-section" id="cart-section">
+            <h2 class="section-title">Корзина</h2>
+            <div class="cart-layout">
+                <div class="cart-items" id="cart-items"></div>
+                <aside class="cart-summary">
+                    <div class="cart-total">Итого: <b id="cart-total">$0.00</b></div>
+                    <button class="btn" id="checkout">Оформить и оплатить</button>
+                    <p class="muted-note">Оплата и доставка показаны в демо-режиме</p>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal" id="modal" hidden>
+        <div class="modal-box" role="dialog" aria-modal="true">
+            <button class="modal-close" id="modal-close" aria-label="Закрыть">&times;</button>
+            <div class="modal-grid">
+                <div class="viewer-wrap">
+                    <div id="viewer"></div>
+                    <button class="pill" id="spin-toggle">⟳ Автоповорот</button>
+                    <div class="viewer-hint">Тяните мышкой, чтобы крутить · колесо для масштаба</div>
+                </div>
+                <div id="modal-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal pay-modal" id="pay" hidden>
+        <div class="modal-box pay-box">
+            <button class="modal-close" id="pay-close" aria-label="Закрыть">&times;</button>
+            <h2 class="pay-title">Оплата</h2>
+            <div class="pay-layout">
+                <div class="phone" id="phone" data-stage="idle">
+                    <button class="vol-btn" id="vol-up" aria-label="Кнопка громкости +"></button>
+                    <div class="phone-screen">
+                        <div class="notch"></div>
+                        <div class="screen s-idle">
+                            <div class="card-visual">
+                                <span class="card-brand">Kiyim Bozor Pay</span>
+                                <span class="card-num">•••• 4767</span>
+                                <span class="card-logo">VISA</span>
+                            </div>
+                            <div class="pay-amount" id="pay-amount">$0.00</div>
+                            <div class="ring-check">✓</div>
+                            <p class="pay-text">Нажмите кнопку громкости <b>+</b>, чтобы подтвердить оплату</p>
+                        </div>
+                        <div class="screen s-processing">
+                            <div class="spinner"></div>
+                            <p class="pay-text">Обработка платежа...</p>
+                        </div>
+                        <div class="screen s-paid">
+                            <svg class="big-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            <p class="pay-text"><b>Оплачено</b></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="delivery" id="delivery" hidden>
+                    <h3 id="delivery-title">Заказ оплачен</h3>
+                    <div class="road" id="road">
+                        <span class="stop stop-a">🏪</span>
+                        <span class="car" id="car">🚗</span>
+                        <span class="stop stop-b">🏠</span>
+                    </div>
+                    <p class="delivery-status" id="delivery-status">Товар упаковывается</p>
+                    <button class="btn" id="pay-done" hidden>Готово</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
